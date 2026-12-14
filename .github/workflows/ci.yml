@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Travis ran with a colour-capable terminal; the formatter tests expect
+      # chalk colours to be enabled.
+      FORCE_COLOR: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["14", "16", "17"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: yarn install --frozen-lockfile
+      - run: yarn prepare
+      - run: yarn test:ci
+      - run: yarn prettier --check src/**/*.js
