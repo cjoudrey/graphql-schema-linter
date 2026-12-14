@@ -16,6 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      # Travis ran with a colour-capable terminal; the formatter tests expect
+      # chalk colours to be enabled.
+      FORCE_COLOR: "1"
     strategy:
       fail-fast: false
       matrix:
